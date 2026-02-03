@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #ff6b9d, #c44569, #f8b500, #ff9f43);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Georgia', serif;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hearts, .kisses {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart, .kiss {
+            position: absolute;
+            font-size: 20px;
+            animation: floatUp 6s infinite linear;
+        }
+
+        .container {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(15px);
+            padding: 3rem 2rem;
+            border-radius: 25px;
+            border: 1px solid rgba(255,255,255,0.3);
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            z-index: 2;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 2.5rem;
+            line-height: 1.4;
+        }
+
+        .buttons {
+            position: relative;
+            height: 100px;
+            width: 100%;
+        }
+
+        .btn {
+            position: fixed;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            min-width: 120px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 10;
+            pointer-events: auto;
+        }
+
+        .btn-yes {
+            background: linear-gradient(45deg, #ff6b9d, #ff8fab);
+            color: white;
+            box-shadow: 0 10px 30px rgba(255,107,157,0.4);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .btn-yes:hover {
+            transform: translate(-50%, -55%) scale(1.05);
+            box-shadow: 0 20px 40px rgba(255,107,157,0.6);
+        }
+
+        .btn-no {
+            background: transparent;
+            color: white;
+            border: 3px solid rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px);
+            animation: continuousDance 4s infinite ease-in-out;
+        }
+
+        .response {
+            margin-top: 2rem;
+            font-size: 1.2rem;
+            min-height: 2rem;
+            opacity: 0;
+            transition: opacity 0.5s;
+            line-height: 1.6;
+        }
+
+        .success {
+            color: #ffd700;
+            animation: celebrate 1s infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes floatUp {
+            0% { 
+                transform: translateY(100vh) rotate(0deg); 
+                opacity: 1; 
+            }
+            100% { 
+                transform: translateY(-100px) rotate(360deg); 
+                opacity: 0; 
+            }
+        }
+
+        @keyframes continuousDance {
+            0%, 100% { left: 20%; top: 45%; transform: rotate(0deg) scale(1); }
+            12% { left: 75%; top: 25%; transform: rotate(-5deg) scale(1.1); }
+            25% { left: 10%; top: 65%; transform: rotate(3deg) scale(0.95); }
+            37% { left: 80%; top: 55%; transform: rotate(-2deg) scale(1.05); }
+            50% { left: 40%; top: 20%; transform: rotate(4deg) scale(1.15); }
+            62% { left: 65%; top: 70%; transform: rotate(-3deg) scale(0.9); }
+            75% { left: 25%; top: 35%; transform: rotate(2deg) scale(1.1); }
+            87% { left: 85%; top: 45%; transform: rotate(-1deg) scale(1); }
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1) rotate(-2deg); }
+            25% { transform: scale(1.1) rotate(2deg); }
+            75% { transform: scale(1.1) rotate(-2deg); }
+        }
+
+        @media (max-width: 480px) {
+            .btn { font-size: 16px; padding: 14px 24px; min-width: 100px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+    <div class="kisses" id="kisses"></div>
+    
+    <div class="container">
+        <h1>💕</h1>
+        <div class="question">Will you be my Valentine?</div>
+        
+        <div class="buttons">
+            <button class="btn btn-yes" onclick="handleYes()">YES 😍</button>
+            <button class="btn btn-no" id="noButton" onclick="handleNo()">NO 🙅</button>
+        </div>
+        
+        <div class="response" id="response"></div>
+    </div>
+
+    <script>
+        let isYesClicked = false;
+        let noClickCount = 0;
+        const taunts = ['Nope! 💕', 'Try again! 😏', 'Missed! 😜', 'Over here! 😉', 'Not yet! 🎯'];
+
+        // Floating hearts (background)
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            setInterval(() => {
+                if (isYesClicked) return;
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = ['💖','💕','💗','💝'][Math.floor(Math.random()*4)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                heartsContainer.appendChild(heart);
+                setTimeout(() => heart.remove(), 7000);
+            }, 300);
+        }
+
+        // Kisses celebration for YES
+        function createKisses() {
+            const kissesContainer = document.getElementById('kisses');
+            for(let i = 0; i < 25; i++) {
+                setTimeout(() => {
+                    const kiss = document.createElement('div');
+                    kiss.className = 'kiss';
+                    kiss.innerHTML = ['💋','😘','💖','🥰','😍'][Math.floor(Math.random()*5)];
+                    kiss.style.left = Math.random() * 100 + '%';
+                    kiss.style.fontSize = (16 + Math.random() * 24) + 'px';
+                    kiss.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+                    kissesContainer.appendChild(kiss);
+                    setTimeout(() => kiss.remove(), 4500);
+                }, i * 120);
+            }
+            
+            // Continuous kisses every 3 seconds
+            setInterval(() => {
+                for(let i = 0; i < 15; i++) {
+                    setTimeout(() => {
+                        const kiss = document.createElement('div');
+                        kiss.className = 'kiss';
+                        kiss.innerHTML = ['💋','😘'][Math.floor(Math.random()*2)];
+                        kiss.style.left = Math.random() * 100 + '%';
+                        kiss.style.fontSize = (20 + Math.random() * 16) + 'px';
+                        kiss.style.animationDuration = (Math.random() * 1.5 + 2) + 's';
+                        kissesContainer.appendChild(kiss);
+                        setTimeout(() => kiss.remove(), 3500);
+                    }, i * 100);
+                }
+            }, 3000);
+        }
+
+        function handleYes() {
+            if (isYesClicked) return;
+            isYesClicked = true;
+            
+            // **FIXED: Complete message with proper HTML line breaks**
+            document.getElementById('response').innerHTML = 
+                'I knew you would say YES! 💋💖<br><br>Uh‑oh, that yes might get you in trouble 😈';
+            document.getElementById('response').className = 'response success';
+            document.getElementById('response').style.opacity = '1';
+            
+            // Hide buttons
+            document.querySelectorAll('.btn').forEach(btn => btn.style.display = 'none');
+            
+            // KISSES EXPLOSION!
+            createKisses();
+        }
+
+        function handleNo() {
+            if (isYesClicked) return;
+            noClickCount++;
+            const noButton = document.getElementById('noButton');
+            
+            // TELEPORT across WHOLE PAGE
+            const newX = Math.random() * (window.innerWidth - 140);
+            const newY = Math.random() * (window.innerHeight - 100);
+            
+            noButton.style.left = newX + 'px';
+            noButton.style.top = newY + 'px';
+            noButton.style.transform = 'rotate(' + (Math.random() * 360 - 180) + 'deg) scale(1.2)';
+            noButton.textContent = taunts[noClickCount % taunts.length];
+            
+            setTimeout(() => {
+                if (!isYesClicked) {
+                    noButton.style.transform = '';
+                    noButton.textContent = 'NO 🙅';
+                }
+            }, 500);
+        }
+
+        // Mouse chase effect
+        document.addEventListener('mousemove', (e) => {
+            if (isYesClicked || !document.getElementById('noButton')) return;
+            const noButton = document.getElementById('noButton');
+            const rect = noButton.getBoundingClientRect();
+            const buttonCenterX = rect.left + rect.width / 2;
+            const buttonCenterY = rect.top + rect.height / 2;
+            
+            const distance = Math.sqrt((e.clientX - buttonCenterX)**2 + (e.clientY - buttonCenterY)**2);
+            if (distance < 80) {
+                const angle = Math.atan2(e.clientY - buttonCenterY, e.clientX - buttonCenterX);
+                noButton.style.left = (parseFloat(noButton.style.left) || 0) + Math.cos(angle) * 30 + 'px';
+                noButton.style.top = (parseFloat(noButton.style.top) || 0) + Math.sin(angle) * 30 + 'px';
+            }
+        });
+
+        window.addEventListener('scroll', () => window.scrollTo(0, 0));
+        createHearts();
+    </script>
+</body>
+</html>
